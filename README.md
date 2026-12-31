@@ -35,8 +35,6 @@ MPU6050  ─┘            │  ▲
           Firebase Realtime Database ──> Flutter app
 ```
 
-<img src="docs/images/block-diagram.png" alt="Detailed system block diagram (labels in Vietnamese)" width="800">
-
 ## Hardware
 
 | Component | Role |
@@ -55,14 +53,18 @@ The electronics are split over three stacked PCBs: display and clock on top, MCU
 
 ### Prototype
 
-<img src="docs/images/device-worn.jpg" alt="Device worn on the wrist" width="260">
-<img src="docs/images/case.jpg" alt="Assembled 3D-printed case" width="300">
-<img src="docs/images/case-top.jpg" alt="Top view with display and clock" width="270">
-
-<img src="docs/images/pcb-boards.jpg" alt="The three bare PCBs" width="500">
-<img src="docs/images/pcb-stack.jpg" alt="Assembled PCB stack" width="340">
-
-<img src="docs/images/display.jpg" alt="Readings on the display" width="420">
+<table>
+<tr>
+<td width="33%" align="center"><a href="docs/images/device-worn.jpg"><img src="docs/images/thumbs/device-worn.jpg" alt="Worn on the wrist"></a><br><sub>Worn on the wrist</sub></td>
+<td width="33%" align="center"><a href="docs/images/case.jpg"><img src="docs/images/thumbs/case.jpg" alt="3D-printed case"></a><br><sub>3D-printed case</sub></td>
+<td width="33%" align="center"><a href="docs/images/case-top.jpg"><img src="docs/images/thumbs/case-top.jpg" alt="Top view"></a><br><sub>Top view</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center"><a href="docs/images/pcb-boards.jpg"><img src="docs/images/thumbs/pcb-boards.jpg" alt="Bare PCBs"></a><br><sub>Bare PCBs</sub></td>
+<td width="33%" align="center"><a href="docs/images/pcb-stack.jpg"><img src="docs/images/thumbs/pcb-stack.jpg" alt="PCB stack"></a><br><sub>PCB stack</sub></td>
+<td width="33%" align="center"><a href="docs/images/display.jpg"><img src="docs/images/thumbs/display.jpg" alt="Display"></a><br><sub>Display</sub></td>
+</tr>
+</table>
 
 ### Wiring
 
@@ -77,9 +79,14 @@ The electronics are split over three stacked PCBs: display and clock on top, MCU
 
 The display pins come from the project report. They are set in the TFT_eSPI library configuration, which is not included in this repository.
 
-### Schematic
+### Diagrams
 
-<img src="docs/images/schematic.png" alt="Circuit schematic" width="800">
+<table>
+<tr>
+<td width="50%" align="center"><a href="docs/images/block-diagram.png"><img src="docs/images/thumbs/block-diagram.png" alt="Block diagram (labels in Vietnamese)"></a><br><sub>Block diagram (labels in Vietnamese)</sub></td>
+<td width="50%" align="center"><a href="docs/images/schematic.png"><img src="docs/images/thumbs/schematic.png" alt="Schematic"></a><br><sub>Schematic</sub></td>
+</tr>
+</table>
 
 ## Firmware
 
@@ -128,8 +135,12 @@ These figures are for the **floating-point PyTorch model** on the test split, no
 
 Precision, recall and F1 are for class `1`, which is **Low Risk**. The scaler was fitted on the full dataset before the split.
 
-<img src="docs/images/confusion-matrix.png" alt="Confusion matrix" width="420">
-<img src="docs/images/roc-curve.png" alt="ROC curve" width="420">
+<table>
+<tr>
+<td width="50%" align="center"><a href="docs/images/confusion-matrix.png"><img src="docs/images/thumbs/confusion-matrix.png" alt="Confusion matrix"></a><br><sub>Confusion matrix</sub></td>
+<td width="50%" align="center"><a href="docs/images/roc-curve.png"><img src="docs/images/thumbs/roc-curve.png" alt="ROC curve"></a><br><sub>ROC curve</sub></td>
+</tr>
+</table>
 
 The axis labels in the confusion matrix are swapped: class `0` (labeled "Low Risk") is High Risk.
 
@@ -155,21 +166,16 @@ The project also has a Flutter app (tested on Android) with sign-up and login, a
 
 ### App screens
 
-**Sign-up and login**
-
-<img src="docs/images/app-account.png" alt="Welcome, sign-up, login and password reset screens" width="800">
-
-**Live dashboard**
-
-<img src="docs/images/app-dashboard.png" alt="Home, heart rate, temperature, motion and SpO₂ screens" width="800">
-
-**History**
-
-<img src="docs/images/app-history.png" alt="Measurement history screens" width="800">
-
-**In use with the prototype**
-
-<img src="docs/images/app-in-use.jpg" alt="App showing live readings from the device" width="800">
+<table>
+<tr>
+<td width="50%" align="center"><a href="docs/images/app-account.png"><img src="docs/images/thumbs/app-account.png" alt="Sign-up and login"></a><br><sub>Sign-up and login</sub></td>
+<td width="50%" align="center"><a href="docs/images/app-dashboard.png"><img src="docs/images/thumbs/app-dashboard.png" alt="Live dashboard"></a><br><sub>Live dashboard</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><a href="docs/images/app-history.png"><img src="docs/images/thumbs/app-history.png" alt="History"></a><br><sub>History</sub></td>
+<td width="50%" align="center"><a href="docs/images/app-in-use.jpg"><img src="docs/images/thumbs/app-in-use.jpg" alt="In use with the prototype"></a><br><sub>In use with the prototype</sub></td>
+</tr>
+</table>
 
 ## Getting started
 
