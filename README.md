@@ -230,7 +230,3 @@ Heart rate accuracy is limited, mainly because of hand movement and sensor place
         ├── components/          # Sensor, display, Arduino, Firebase and JSON libraries
         └── managed_components/  # Dependencies fetched by the ESP-IDF component manager
 ```
-
-## Team
-
-Nguyễn Ngọc Hồng Ánh, Phan Ngọc Ngân, Võ Thị Kim Thoa, Lê Quang Hiển, Thái Dương Hoàng
