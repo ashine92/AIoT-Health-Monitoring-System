@@ -1,199 +1,250 @@
 # AIoT Health Monitoring System
 
-A wearable AIoT (Artificial Intelligence + Internet of Things) health monitoring system powered by ESP32-S3 that continuously monitors vital signs and provides real-time AI-powered health risk assessment.
+Design and construction of a wearable device that tracks biometric indicators for healthcare (*Thiết kế và thi công thiết bị theo dõi các chỉ số sinh học trong y tế*).
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Platform](https://img.shields.io/badge/platform-ESP32--S3-green.svg)
+An ESP32-S3 wrist device reads heart rate, SpO₂, body temperature and steps, classifies health risk with a small neural network running on the device (ESP-DL), shows the values on a TFT screen and uploads them to Firebase.
 
-## 🎯 Overview
+Student research project 01-SV-2025-VT2, Faculty of Telecommunications 2, Posts and Telecommunications Institute of Technology (PTIT), Ho Chi Minh City, 2025.
 
-This project implements an intelligent wearable health monitoring device that collects vital signs from multiple sensors, processes data using on-device AI inference, and provides real-time health risk classification. The system combines edge computing with mobile connectivity to deliver comprehensive health monitoring capabilities.
+> **Not a medical device.** This is a research prototype. Do not use it for diagnosis or to make health decisions. Read [Known issues](#known-issues) before relying on any output, especially the AI risk label.
 
-## 🔧 Hardware Components
+## Contents
 
-| Component | Description | Purpose |
-|-----------|-------------|---------|
-| **ESP32-S3 Super Mini** | Dual-core microcontroller with WiFi + BLE | Central processing unit |
-| **MAX30102** | PPG sensor | Heart rate and SpO₂ monitoring |
-| **MLX90614** | Contactless IR sensor (±0.5°C accuracy) | Body temperature measurement |
-| **MPU6050** | 6-axis IMU (accelerometer + gyroscope) | Movement tracking, step counting, fall detection |
-| **DS1302** | Real-time clock module | Data timestamping |
-| **ST7789** | TFT Display | Visual feedback and data display |
-| **TP4056** | Charging module + 1300mAh LiPo battery | Power management |
+- [System overview](#system-overview)
+- [Hardware](#hardware)
+- [Firmware](#firmware)
+- [AI model](#ai-model)
+- [Cloud and mobile app](#cloud-and-mobile-app)
+- [Getting started](#getting-started)
+- [Test results](#test-results)
+- [Known issues](#known-issues)
+- [Future work](#future-work)
+- [Repository layout](#repository-layout)
+- [Team](#team)
 
-## 💻 Software Architecture
+## System overview
 
-### Technology Stack
-- **Framework**: ESP-IDF / Arduino
-- **Language**: C++ (embedded), Python (model training), Flutter (mobile app)
-- **AI Engine**: ESP-DL (Espressif Deep Learning Library)
-- **Backend**: Firebase for data storage and synchronization
-
-### AI Model
-- **Type**: Deep Neural Network (DNN)
-- **Format**: Quantized .espdl binary stored in flash
-- **Input Features**: 
-  - Heart Rate (HR)
-  - Blood Oxygen Saturation (SpO₂)
-  - Body Temperature
-  - Age
-  - Weight
-  - Height
-  - Gender
-- **Output**: Binary health risk classification (Low Risk / High Risk)
-- **Preprocessing**: Feature-wise standardization using mean and standard deviation
-- **Post-processing**: Sigmoid activation for probability estimation
-
-## ✨ Key Features
-
-### 1. Multi-Sensor Data Collection
-- **Cardiovascular Monitoring**: Real-time heart rate and SpO₂ via MAX30102
-- **Temperature Sensing**: Non-contact body temperature measurement via MLX90614
-- **Activity Tracking**: Step counting and movement analysis via MPU6050
-- **Fall Detection**: Automatic fall detection using accelerometer data
-- **Demographic Data**: Age, gender, weight, and height parameters
-
-### 2. On-Device AI Inference
-- Edge computing for real-time health risk assessment
-- Low-latency predictions without cloud dependency
-- Privacy-preserving local processing
-- Optimized DNN model for ESP32-S3
-
-### 3. Visual Display
-- Real-time vital signs visualization on ST7789 TFT
-- Color-coded risk indicators (🟢 Green: Low Risk, 🔴 Red: High Risk)
-- Step counter and activity status
-- Timestamp display via RTC module
-
-### 4. RTOS Task Management
-- **Time Display Task**: Updates RTC time every second
-- **Sensor Collection Task**: Continuous data acquisition from all sensors
-- **Inference Task**: Periodic AI model execution
-- **Display Task**: UI updates and rendering
-
-### 5. Mobile Application
-- Built with Flutter for cross-platform compatibility
-- Firebase integration for cloud storage
-- Historical data visualization
-- Real-time synchronization with wearable device
-
-## 📊 Data Processing Pipeline
+The system has three tiers: edge device, cloud and app.
 
 ```
-┌─────────────────┐
-│  Sensor Data    │
-│  Collection     │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Normalization   │
-│ (value-mean)/std│
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│  DNN Inference  │
-│   (ESP-DL)      │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│Sigmoid Activation│
-│  & Classification│
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Display Results │
-│  & Send to App  │
-└─────────────────┘
+MAX30102 ─┐
+MLX90614 ─┼─ I²C ──> ESP32-S3 ──> ST7789 display
+MPU6050  ─┘            │  ▲
+                       │  └── DS1302 clock, sleep button
+                       │
+                       │ Wi-Fi / HTTPS
+                       ▼
+          Firebase Realtime Database ──> Flutter app
 ```
 
-## 🚀 Getting Started
+## Hardware
+
+| Component | Role |
+|---|---|
+| ESP32-S3 Super Mini (4 MB flash) | Dual-core MCU with Wi-Fi and Bluetooth LE |
+| MAX30102 | Heart rate and SpO₂ (PPG) |
+| MLX90614 | Contactless infrared temperature |
+| MPU6050 | Accelerometer and gyroscope, used for step counting |
+| ST7789V2 TFT | On-device display |
+| DS1302 | Real-time clock |
+| Push button | Deep sleep and wake-up |
+| TP4056, 3.7 V 1300 mAh Li-Po | Charging and battery |
+| XL6009, YL-46 | Voltage boost and regulation |
+
+The electronics are split over three stacked PCBs: display and clock on top, MCU and power in the middle, sensors and battery at the bottom. The 3D-printed case has three parts and an elastic wrist strap, and measures about 8 × 7 × 5.5 cm.
+
+### Wiring
+
+| Signal | ESP32-S3 GPIO |
+|---|---|
+| I²C SDA (MAX30102, MLX90614, MPU6050) | 9 |
+| I²C SCL | 8 |
+| Display SCL / SDA | 5 / 11 |
+| Display RES / DC / CS | 7 / 6 / 10 |
+| DS1302 RST / DAT / CLK | 2 / 3 / 4 |
+| Sleep/wake button (to GND) | 1 |
+
+The display pins come from the project report. They are set in the TFT_eSPI library configuration, which is not included in this repository.
+
+## Firmware
+
+The firmware is in `model_inference/human_vital_signs/main/app_main.cpp`. It is built with ESP-IDF, uses Arduino-ESP32 as a component and runs these FreeRTOS tasks:
+
+| Task | What it does | Delay between runs |
+|---|---|---|
+| Main processing | Collects 100 PPG samples, computes HR and SpO₂, runs the model | 100 ms |
+| Temperature | Reads the MLX90614 | 1 s |
+| Step counter | Low-pass filters the acceleration magnitude and applies two thresholds (13.5 / 12.45 m/s²) | 100 ms |
+| Display | Refreshes time, HR, SpO₂, temperature, steps and risk | 500 ms |
+| Firebase | Uploads the latest values | 2 s |
+| Deep sleep | Sleeps when the button is pressed; the same button wakes the device | 200 ms |
+
+A HR/SpO₂ reading is accepted only if the algorithm marks it valid, HR is 50–150 BPM and SpO₂ is at least 93 %. Otherwise the last accepted values stay on screen.
+
+Temperature is shown in yellow above 37.0 °C and red above 37.8 °C.
+
+## AI model
+
+A fully connected network trained in PyTorch, quantized to INT8 with ESP-PPQ and embedded in the firmware as `model.espdl` (about 21 KB).
+
+| Item | Detail |
+|---|---|
+| Architecture | 7 → 128 (ReLU) → 128 (ReLU) → 1 logit |
+| Inputs, in order | Heart rate, body temperature, SpO₂, age, gender (0 = female, 1 = male), weight (kg), height (m) |
+| Preprocessing | Z-score using the training set's mean and standard deviation |
+| Output | Sigmoid probability, threshold 0.5 |
+| Classes | `0` = High Risk, `1` = Low Risk |
+| Training | Adam (lr 0.0001), BCE with logits, 20 epochs, batch size 32 |
+| Data | `human_vital_signs_dataset_2024.csv`, 200,020 rows, 80/20 train/test split |
+
+The device has no way to enter user details yet. Age 22, female, 70 kg and 1.7 m are hard-coded in `app_main.cpp`.
+
+### Evaluation
+
+These figures are for the **floating-point PyTorch model** on the test split, not for the quantized model on the device.
+
+| Metric | Value |
+|---|---|
+| Accuracy | 99.67 % |
+| Precision | 99.43 % |
+| Recall | 99.87 % |
+| F1-score | 99.65 % |
+| ROC AUC | 100 % (rounded) |
+
+Precision, recall and F1 are for class `1`, which is **Low Risk**. The scaler was fitted on the full dataset before the split.
+
+## Cloud and mobile app
+
+The device signs in with Firebase Authentication (email and password) and overwrites `users/<USER_ID>/realtime` in the Realtime Database:
+
+```json
+{
+  "bpm": 75,
+  "spo2": 98,
+  "temperature": 36.6,
+  "steps": 120,
+  "riskStatus": "Low Risk",
+  "riskLevel": 0,
+  "timestamp": "2025-10-01 08:30:00"
+}
+```
+
+`riskLevel` is `0` for Low Risk, `1` for High Risk and `-1` while there is no valid reading.
+
+The project also has a Flutter app (tested on Android) with sign-up and login, a live dashboard and measurement history. **Its source code is not in this repository.**
+
+## Getting started
 
 ### Prerequisites
-- ESP-IDF v4.4 or later
-- Python 3.7+ (for model development)
-- Flutter SDK (for mobile app)
-- Firebase account
 
-### Hardware Setup
-1. Connect sensors to ESP32-S3 according to pinout configuration
-2. Install battery and charging module
-3. Upload firmware to ESP32-S3
+- ESP-IDF 5.4 (the dependency lock file records 5.4.2)
+- A Firebase project with Realtime Database and Email/Password sign-in enabled
+- Python 3 with PyTorch, scikit-learn, pandas and Jupyter, plus ESP-PPQ for quantization (only to retrain the model)
 
-### Software Installation
+### 1. Get the source and libraries
 
 ```bash
-# Clone the repository
 git clone https://github.com/ashine92/AIoT-Health-Monitoring-System.git
-cd AIoT-Health-Monitoring-System
-
-# Initialize ESP-IDF environment
-. $HOME/esp/esp-idf/export.sh
-
-# Build and flash the firmware
-cd model_inference/human_vital_signs
-idf.py build
-idf.py -p /dev/ttyUSB0 flash monitor
 ```
 
-## 📁 Project Structure
+The library folders are recorded as Git submodules, but the repository has no `.gitmodules` file, so **they are empty after cloning**. Clone each library into its folder before building. The sources below are inferred from the folder names, and the commit is the one this project records.
+
+| Folder | Expected source | Commit |
+|---|---|---|
+| `esp-dl` | [espressif/esp-dl](https://github.com/espressif/esp-dl) | `189c5ec` |
+| `components/arduino` | [espressif/arduino-esp32](https://github.com/espressif/arduino-esp32) | `8db8b55` |
+| `components/TFT_eSPI` | [Bodmer/TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) | `5793878` |
+| `components/SparkFun_MAX3010x_Sensor_Library` | [sparkfun/SparkFun_MAX3010x_Sensor_Library](https://github.com/sparkfun/SparkFun_MAX3010x_Sensor_Library) | `72d5308` |
+| `components/Adafruit-MLX90614-Library` | [adafruit/Adafruit-MLX90614-Library](https://github.com/adafruit/Adafruit-MLX90614-Library) | `b0b25e7` |
+| `components/Adafruit_MPU6050` | [adafruit/Adafruit_MPU6050](https://github.com/adafruit/Adafruit_MPU6050) | `88b3f59` |
+| `components/Adafruit_Sensor` | [adafruit/Adafruit_Sensor](https://github.com/adafruit/Adafruit_Sensor) | `0a9127a` |
+| `components/Adafruit_BusIO` | [adafruit/Adafruit_BusIO](https://github.com/adafruit/Adafruit_BusIO) | `3b83642` |
+| `components/Adafruit-GFX-Library` | [adafruit/Adafruit-GFX-Library](https://github.com/adafruit/Adafruit-GFX-Library) | `a969a70` |
+| `components/Adafruit_SSD1306` | [adafruit/Adafruit_SSD1306](https://github.com/adafruit/Adafruit_SSD1306) | `03c96db` |
+| `components/arduino-ds1302` | [msparks/arduino-ds1302](https://github.com/msparks/arduino-ds1302) | `5650f7d` |
+
+`components/` is under `model_inference/human_vital_signs/`. Some libraries may also need their own `CMakeLists.txt` to build as ESP-IDF components. Configure TFT_eSPI for the ST7789 with the pins listed in [Wiring](#wiring).
+
+### 2. Configure
+
+- Set the Wi-Fi name and password, Firebase API key, database URL and device account in `main/firebase_config.h`.
+- Set `USER_ID` in `main/app_main.cpp` to that account's Firebase UID.
+- Keep real credentials out of commits.
+
+### 3. Build and flash
+
+```bash
+cd AIoT-Health-Monitoring-System/model_inference/human_vital_signs
+```
+
+```bash
+idf.py set-target esp32s3
+```
+
+Arduino-ESP32 needs `CONFIG_FREERTOS_HZ=1000`. Set it, along with the flash size and partition table, in `menuconfig`.
+
+```bash
+idf.py menuconfig
+```
+
+```bash
+idf.py -p /dev/ttyUSB0 build flash monitor
+```
+
+### Retraining the model
+
+1. Run `model_development/model_development.ipynb` to train and export the weights and scaler.
+2. Quantize with `model_development/quantized_torch_model.py` to produce `model.espdl`.
+3. Copy `model.espdl` to `model_inference/human_vital_signs/main/models/`.
+4. If the data changed, update `means` and `stds` in `app_main.cpp` (`read_scaler.py` prints them).
+
+## Test results
+
+The prototype was compared with reference devices.
+
+| Measurement | Samples | Mean absolute error | Range of error |
+|---|---|---|---|
+| Heart rate | 20 | 7.15 BPM | 0–20 BPM |
+| SpO₂ | 20 | 1.8 percentage points | 0–4 |
+| Body temperature | 5 | 0.24 °C | 0.1–0.4 °C |
+| Step count | not reported | 5.75 % | 5.5–6 % |
+
+Heart rate accuracy is limited, mainly because of hand movement and sensor placement. The samples are small, and the SpO₂ reference readings were all 96–100 %, so accuracy at low oxygen levels is untested.
+
+## Known issues
+
+Found by reading the code; they have not been reproduced on hardware.
+
+- **The risk label is inverted.** The model's class `1` is Low Risk, but the firmware prints `High Risk` when the probability is at least 0.5.
+- **The model's input and output types do not match the code.** `model.espdl` takes and returns INT8, but `run_hvsd_model` copies 7 floats into the input tensor and reads the output as a float. This writes past the input values' size and makes the result unreliable.
+- **Low SpO₂ is hidden.** Readings below 93 % are discarded as invalid, so the device keeps showing the last higher value.
+- **The serial log prints the Wi-Fi password** after connecting.
+- **A fresh clone does not build** until the libraries are added by hand.
+- **No end-to-end encryption.** Data is protected in transit by HTTPS only.
+
+## Future work
+
+- Deep-sleep power management for longer battery life
+- Smaller PCB and case
+- Better heart rate filtering and a more secure sensor fit
+- Personalized models trained on data from more users
+- Long-term trend charts, emergency notifications and a dashboard for medical staff
+- iOS support and Bluetooth LE
+
+## Repository layout
 
 ```
-AIoT-Health-Monitoring-System/
-├── model_development/          # AI model training notebooks
-│   └── *.ipynb                 # Jupyter notebooks for model development
-├── model_inference/            # ESP32 firmware
-│   └── human_vital_signs/      # Main inference application
-│       ├── main/               # Source code
-│       └── model/              # Trained .espdl model files
-├── mobile_app/                 # Flutter application (if applicable)
-└── README.md                   # This file
+├── esp-dl/                      # ESP-DL (submodule, empty after clone)
+├── model_development/           # Dataset, training notebook, quantization, exported models
+└── model_inference/
+    └── human_vital_signs/       # ESP-IDF firmware project
+        ├── main/                # app_main.cpp, Wi-Fi and Firebase config, model.espdl
+        ├── components/          # Sensor, display, Arduino, Firebase and JSON libraries
+        └── managed_components/  # Dependencies fetched by the ESP-IDF component manager
 ```
 
-## 🔬 Model Development
+## Team
 
-The AI model is developed using Jupyter Notebooks in the `model_development/` directory. The training pipeline includes:
+**Students** (class D22CQCI01-N, Internet of Things Technology): Nguyễn Ngọc Hồng Ánh, Phan Ngọc Ngân, Võ Thị Kim Thoa, Lê Quang Hiển, Thái Dương Hoàng
 
-1. Data collection and preprocessing
-2. Feature engineering and normalization
-3. DNN model architecture design
-4. Training and validation
-5. Model quantization for ESP-DL
-6. Conversion to .espdl format
-
-## 📱 Mobile Application Features
-
-- Real-time vital signs dashboard
-- Historical data charts and trends
-- Health risk notifications
-- User profile management
-- Cloud data synchronization via Firebase
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 👥 Authors
-
-- **ashine92** - Initial work
-
-## 🙏 Acknowledgments
-
-- Espressif Systems for ESP-IDF and ESP-DL
-- Open-source sensor library contributors
-- Firebase for backend infrastructure
-
-## 📧 Contact
-
-For questions or support, please open an issue on GitHub.
-
----
-
-**Note**: This is an educational/research project. For medical-grade health monitoring, please consult certified medical devices and healthcare professionals.
+**Advisor:** M.Sc. Đỗ Văn Việt Em
