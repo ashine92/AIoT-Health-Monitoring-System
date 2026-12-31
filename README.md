@@ -35,6 +35,8 @@ MPU6050  ─┘            │  ▲
           Firebase Realtime Database ──> Flutter app
 ```
 
+<img src="docs/images/block-diagram.png" alt="Detailed system block diagram (labels in Vietnamese)" width="800">
+
 ## Hardware
 
 | Component | Role |
@@ -51,6 +53,17 @@ MPU6050  ─┘            │  ▲
 
 The electronics are split over three stacked PCBs: display and clock on top, MCU and power in the middle, sensors and battery at the bottom. The 3D-printed case has three parts and an elastic wrist strap, and measures about 8 × 7 × 5.5 cm.
 
+### Prototype
+
+<img src="docs/images/device-worn.jpg" alt="Device worn on the wrist" width="260">
+<img src="docs/images/case.jpg" alt="Assembled 3D-printed case" width="300">
+<img src="docs/images/case-top.jpg" alt="Top view with display and clock" width="270">
+
+<img src="docs/images/pcb-boards.jpg" alt="The three bare PCBs" width="500">
+<img src="docs/images/pcb-stack.jpg" alt="Assembled PCB stack" width="340">
+
+<img src="docs/images/display.jpg" alt="Readings on the display" width="420">
+
 ### Wiring
 
 | Signal | ESP32-S3 GPIO |
@@ -63,6 +76,10 @@ The electronics are split over three stacked PCBs: display and clock on top, MCU
 | Sleep/wake button (to GND) | 1 |
 
 The display pins come from the project report. They are set in the TFT_eSPI library configuration, which is not included in this repository.
+
+### Schematic
+
+<img src="docs/images/schematic.png" alt="Circuit schematic" width="800">
 
 ## Firmware
 
@@ -111,6 +128,11 @@ These figures are for the **floating-point PyTorch model** on the test split, no
 
 Precision, recall and F1 are for class `1`, which is **Low Risk**. The scaler was fitted on the full dataset before the split.
 
+<img src="docs/images/confusion-matrix.png" alt="Confusion matrix" width="420">
+<img src="docs/images/roc-curve.png" alt="ROC curve" width="420">
+
+The axis labels in the confusion matrix are swapped: class `0` (labeled "Low Risk") is High Risk.
+
 ## Cloud and mobile app
 
 The device signs in with Firebase Authentication (email and password) and overwrites `users/<USER_ID>/realtime` in the Realtime Database:
@@ -130,6 +152,24 @@ The device signs in with Firebase Authentication (email and password) and overwr
 `riskLevel` is `0` for Low Risk, `1` for High Risk and `-1` while there is no valid reading.
 
 The project also has a Flutter app (tested on Android) with sign-up and login, a live dashboard and measurement history. **Its source code is not in this repository.**
+
+### App screens
+
+**Sign-up and login**
+
+<img src="docs/images/app-account.png" alt="Welcome, sign-up, login and password reset screens" width="800">
+
+**Live dashboard**
+
+<img src="docs/images/app-dashboard.png" alt="Home, heart rate, temperature, motion and SpO₂ screens" width="800">
+
+**History**
+
+<img src="docs/images/app-history.png" alt="Measurement history screens" width="800">
+
+**In use with the prototype**
+
+<img src="docs/images/app-in-use.jpg" alt="App showing live readings from the device" width="800">
 
 ## Getting started
 
@@ -223,6 +263,7 @@ Heart rate accuracy is limited, mainly because of hand movement and sensor place
 ```
 ├── esp-dl/                      # ESP-DL (submodule, empty after clone)
 ├── model_development/           # Dataset, training notebook, quantization, exported models
+├── docs/images/                 # Photos, diagrams and screenshots used in this README
 └── model_inference/
     └── human_vital_signs/       # ESP-IDF firmware project
         ├── main/                # app_main.cpp, Wi-Fi and Firebase config, model.espdl
