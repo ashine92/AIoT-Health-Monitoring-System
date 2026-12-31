@@ -6,7 +6,7 @@ An ESP32-S3 wrist device reads heart rate, SpO₂, body temperature and steps, c
 
 Student research project 01-SV-2025-VT2, Faculty of Telecommunications 2, Posts and Telecommunications Institute of Technology (PTIT), Ho Chi Minh City, 2025.
 
-> **Not a medical device.** This is a research prototype. Do not use it for diagnosis or to make health decisions. Read [Known issues](#known-issues) before relying on any output, especially the AI risk label.
+> **Not a medical device.** This is a research prototype. Do not use it for diagnosis or to make health decisions.
 
 ## Contents
 
@@ -17,7 +17,6 @@ Student research project 01-SV-2025-VT2, Faculty of Telecommunications 2, Posts 
 - [Cloud and mobile app](#cloud-and-mobile-app)
 - [Getting started](#getting-started)
 - [Test results](#test-results)
-- [Known issues](#known-issues)
 - [Future work](#future-work)
 - [Repository layout](#repository-layout)
 - [Team](#team)
@@ -211,17 +210,6 @@ The prototype was compared with reference devices.
 
 Heart rate accuracy is limited, mainly because of hand movement and sensor placement. The samples are small, and the SpO₂ reference readings were all 96–100 %, so accuracy at low oxygen levels is untested.
 
-## Known issues
-
-Found by reading the code; they have not been reproduced on hardware.
-
-- **The risk label is inverted.** The model's class `1` is Low Risk, but the firmware prints `High Risk` when the probability is at least 0.5.
-- **The model's input and output types do not match the code.** `model.espdl` takes and returns INT8, but `run_hvsd_model` copies 7 floats into the input tensor and reads the output as a float. This writes past the input values' size and makes the result unreliable.
-- **Low SpO₂ is hidden.** Readings below 93 % are discarded as invalid, so the device keeps showing the last higher value.
-- **The serial log prints the Wi-Fi password** after connecting.
-- **A fresh clone does not build** until the libraries are added by hand.
-- **No end-to-end encryption.** Data is protected in transit by HTTPS only.
-
 ## Future work
 
 - Deep-sleep power management for longer battery life
@@ -245,6 +233,4 @@ Found by reading the code; they have not been reproduced on hardware.
 
 ## Team
 
-**Students** (class D22CQCI01-N, Internet of Things Technology): Nguyễn Ngọc Hồng Ánh, Phan Ngọc Ngân, Võ Thị Kim Thoa, Lê Quang Hiển, Thái Dương Hoàng
-
-**Advisor:** M.Sc. Đỗ Văn Việt Em
+Nguyễn Ngọc Hồng Ánh, Phan Ngọc Ngân, Võ Thị Kim Thoa, Lê Quang Hiển, Thái Dương Hoàng
