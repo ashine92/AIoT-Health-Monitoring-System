@@ -19,8 +19,7 @@ Student research project 01-SV-2025-VT2, Faculty of Telecommunications 2, Posts 
 - [Test results](#test-results)
 - [Future work](#future-work)
 - [Repository layout](#repository-layout)
-- [Team](#team)
-
+  
 ## System overview
 
 The system has three tiers: edge device, cloud and app.
